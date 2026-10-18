@@ -164,8 +164,8 @@ skin package to see what's actually inside it** — as of 2026-09-30 the status 
 
 - **Established facts**: ① the offending skin (AeeBiCui "Museum 1") has **a full-screen
   animated layer as its bottommost layer** (reproducible by unpacking the package);
-  ② after freezing **only that layer**, **over a day of testing turned up no recurrence**
-  (previously several times per day / within hours).
+  ② after freezing **only that layer**, **18 days with no recurrence on the author's
+  machine** (2026-09-30 → 2026-10-18; previously several times per day / within hours).
 - **★ The key distinction is not "is anything animated" but "*which layer*" is animated.**
   **Stock skins have animation too** (particles and other upper-layer effects), but their
   **bottommost layer is not a full-screen animated layer**; AeeBiCui's is **one full-screen
@@ -173,8 +173,10 @@ skin package to see what's actually inside it** — as of 2026-09-30 the status 
   the upper GIFs, particles, carousel and number refresh all kept animating** — and the
   flicker stopped appearing. That points at **"this layer's position/level is special"**,
   not at "any animation causes flicker".
-- **"Why this layer flickers" = unknown**, and **no low-level evidence for this layer was
-  ever captured** (the author decided not to dig further).
+- **"It is most likely that bottom layer" is a fair call now** (18 days clean, and every
+  upper-layer animation stayed enabled throughout), but **"why that layer flickers" =
+  unknown** and **no low-level evidence for this layer was ever captured** (the author
+  decided not to dig further).
 - **Several possibilities** are listed in docs/05 §4.6, but they are **unverified
   speculation — do not cite them as conclusions**.
 - **Transport/hardware side is ruled out**: the USB stream heartbeat is perfect
@@ -186,8 +188,8 @@ skin package to see what's actually inside it** — as of 2026-09-30 the status 
   some accompany full-system freezes, some were screen-batch defects (there is
   at least one "replaced by support, fixed" report). Compare carefully before
   blaming anything.
-- The observation window was only **over a day**, not a long-term verification;
-  skins differ per device, so **this says nothing about your machine**.
+- The observation window is **18 days** (2026-09-30 → 2026-10-18) - still not a long-term
+  verification; skins differ per device, so **this says nothing about your machine**.
 
 If you want to investigate this yourself: docs/05 gives a **reusable triage
 recipe** (first identify *which layer* flickers → unpack the skin to see whether its
