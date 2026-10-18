@@ -160,7 +160,7 @@ After millisecond-level USB-stream log analysis, injector on/off A/B testing,
 a clean reinstall, system-event forensics, skin comparison and **unpacking the
 skin package to see what's actually inside it** — as of 2026-09-30 the status is:
 
-> ### ⚠️ **The root cause was NOT found.** What follows is progress, not a conclusion.
+> ### ⚠️ **The trigger layer is settled (A/B test); the mechanism is highly suspected but has no low-level proof.**
 
 - **Established facts**: ① the offending skin (AeeBiCui "Museum 1") has **a full-screen
   animated layer as its bottommost layer** (reproducible by unpacking the package);
@@ -171,14 +171,16 @@ skin package to see what's actually inside it** — as of 2026-09-30 the status 
   **bottommost layer is not a full-screen animated layer**; AeeBiCui's is **one full-screen
   animated layer covering everything**. In this test **only that bottom layer was frozen —
   the upper GIFs, particles, carousel and number refresh all kept animating** — and the
-  flicker stopped appearing. That points at **"this layer's position/level is special"**,
+  flicker stopped appearing for 18 days straight. That points at **"it is that layer"**,
   not at "any animation causes flicker".
-- **"It is most likely that bottom layer" is a fair call now** (18 days clean, and every
-  upper-layer animation stayed enabled throughout), but **"why that layer flickers" =
-  unknown** and **no low-level evidence for this layer was ever captured** (the author
-  decided not to dig further).
-- **Several possibilities** are listed in docs/05 §4.6, but they are **unverified
-  speculation — do not cite them as conclusions**.
+- **"The flicker is caused by that bottom full-screen animated layer" is a fair call now**
+  (18 days clean, and every upper-layer animation stayed enabled throughout). The most
+  likely **mechanism** is **"frame capture racing with compositing"** (docs/05 §4.6-A:
+  that layer re-rasterizes every frame and covers the whole screen, so when the capture
+  of the full frame races with a compositing commit, the layer may not be drawn yet and
+  the region is captured as black). It is the only hypothesis consistent with the A/B
+  result, and it also explains why only the bottom region goes black — but it has **no
+  low-level proof** (the author decided not to dig further).
 - **Transport/hardware side is ruled out**: the USB stream heartbeat is perfect
   at the exact moment of a flicker; injector log and system events are clean.
 - **The clean reinstall only mitigates** (flicker returned the same evening
@@ -201,8 +203,8 @@ Tools live in [`freeze-anim/`](freeze-anim/) and
 so is your call, see docs/05 §4.7.
 
 Full write-up (phenomenon classification, layer-by-layer analysis, the freeze
-A/B test, **possible causes (unverified)**, ruled-out causes, sourced case table, triage
-order) in [`docs/05-闪黑排查.md`](docs/05-闪黑排查.md) (Chinese).
+A/B test, **mechanism hypotheses (A most likely, the rest deprioritized)**, ruled-out
+causes, sourced case table, triage order) in [`docs/05-闪黑排查.md`](docs/05-闪黑排查.md) (Chinese).
 
 ## Keywords
 
@@ -235,7 +237,7 @@ matters. Start here:
 | [`docs/02-使用与调参.md`](docs/02-使用与调参.md) | Install, `tune.json` reference, measuring positions |
 | [`docs/03-持久化.md`](docs/03-持久化.md) | Scheduled-task design: idempotency (PID + injector hash), no window, **self-healing after the page is rebuilt**, performance |
 | [`docs/04-踩坑合集.md`](docs/04-踩坑合集.md) | ★ **32 real pitfalls**, each with symptom → cause → fix |
-| [`docs/05-闪黑排查.md`](docs/05-闪黑排查.md) | **Standalone flicker-triage write-up (cause not found)**: classification, layer-by-layer analysis, skin-package unpacking, the bottom-layer-only freeze A/B test, **possible causes (unverified)**, ruled-out causes, sourced cases, triage order |
+| [`docs/05-闪黑排查.md`](docs/05-闪黑排查.md) | **Standalone flicker-triage write-up (trigger layer settled, mechanism suspected)**: classification, layer-by-layer analysis, skin-package unpacking, the bottom-layer-only freeze A/B test, **mechanism hypotheses (A most likely)**, ruled-out causes, sourced cases, triage order |
 | [`freeze-anim/`](freeze-anim/) | Flicker diagnostic tool (**independent of the injector**): freeze / undo / status the CSS animations of one skin, for A/B testing whether flicker comes from page animation |
 
 ## Uninstall
