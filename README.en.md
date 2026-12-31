@@ -190,6 +190,7 @@ matters. Start here:
 | [`docs/03-持久化.md`](docs/03-持久化.md) | Scheduled-task design: idempotency (PID + injector hash), no window, **self-healing after the page is rebuilt**, performance |
 | [`docs/04-踩坑合集.md`](docs/04-踩坑合集.md) | ★ **32 real pitfalls**, each with symptom → cause → fix |
 | [Flicker case notes](docs/05-闪黑排查.md) | VK03 Museum 1 tests, limits and optional workarounds (Chinese) |
+| [Custom skins and startup backgrounds](docs/06-自定义皮肤与启动底图.md) | Official background and widget setup, experimental overlay notes and startup limitations (Chinese) |
 | [`freeze-anim/`](freeze-anim/) | Flicker diagnostic tool (**independent of the injector**): freeze / undo / status the CSS animations of one skin, for A/B testing whether flicker comes from page animation |
 
 ## Uninstall
