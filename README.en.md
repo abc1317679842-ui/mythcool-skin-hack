@@ -148,63 +148,15 @@ need re-measuring per skin:
 
 USB ids: case screens `345F:9132` (MS9132), AIO screens `374A:A021`.
 
-## Known issue: occasional flicker-to-black (**separate topic, not a feature of this project**)
+## Brief black flashes on the Museum 1 skin
 
-> This section is about **diagnosing a phenomenon**, not about what this project does.
-> The flicker is not caused by the injector being active, and none of it belongs to the
-> skin-patching workflow — the related tool (`freeze-anim/`) is a standalone diagnostic.
+**December 31, 2026 · One VK03 case display running the AeeBiCui Museum 1 skin in Myth.Cool.** A brief flash cleared on its own. With other CSS animations and transitions disabled, the author saw the flash again soon after restoring all six rotating swirls. It also recurred when only the two largest swirls rotated together.
 
-During development the author's case screen occasionally flickered to black for
-tens to a few hundred milliseconds and recovered on its own, content intact.
-After millisecond-level USB-stream log analysis, injector on/off A/B testing,
-a clean reinstall, system-event forensics, skin comparison and **unpacking the
-skin package to see what's actually inside it** — as of 2026-09-30 the status is:
+- **About 92 days without a noticed flash** refers to everyday use with CSS animations and transitions disabled on that skin. The pipe-smoking character kept moving because it uses an animated GIF. The clock and readings kept updating. The swirls-only pause had a much shorter trial.
+- **Optional experiment.** Six transparent GIFs replaced the CSS rotation at four seconds per turn. The first set rotated with no flash noticed in the first few minutes. The recolored set still needs follow-up. Neither set has long-term results.
+- **Scope.** The cause inside the rendering or display pipeline remains unknown. Other case displays, cooler screens and skins may behave differently. Compare one setting at a time on your own hardware.
 
-> ### ⚠️ **The trigger layer is settled (A/B test); the mechanism is highly suspected but has no low-level proof.**
-
-- **Established facts**: ① the offending skin (AeeBiCui "Museum 1") has **a full-screen
-  animated layer as its bottommost layer** (reproducible by unpacking the package);
-  ② after freezing **only that layer**, **18 days with no recurrence on the author's
-  machine** (2026-09-30 → 2026-10-18; previously several times per day / within hours).
-- **★ The key distinction is not "is anything animated" but "*which layer*" is animated.**
-  **Stock skins have animation too** (particles and other upper-layer effects), but their
-  **bottommost layer is not a full-screen animated layer**; AeeBiCui's is **one full-screen
-  animated layer covering everything**. In this test **only that bottom layer was frozen —
-  the upper GIFs, particles, carousel and number refresh all kept animating** — and the
-  flicker stopped appearing for 18 days straight. That points at **"it is that layer"**,
-  not at "any animation causes flicker".
-- **"The flicker is caused by that bottom full-screen animated layer" is a fair call now**
-  (18 days clean, and every upper-layer animation stayed enabled throughout). The most
-  likely **mechanism** is **"frame capture racing with compositing"** (docs/05 §4.6-A:
-  that layer re-rasterizes every frame and covers the whole screen, so when the capture
-  of the full frame races with a compositing commit, the layer may not be drawn yet and
-  the region is captured as black). It is the only hypothesis consistent with the A/B
-  result, and it also explains why only the bottom region goes black — but it has **no
-  low-level proof** (the author decided not to dig further).
-- **Transport/hardware side is ruled out**: the USB stream heartbeat is perfect
-  at the exact moment of a flicker; injector log and system events are clean.
-- **The clean reinstall only mitigates** (flicker returned the same evening
-  after a reinstall). Cheapest step, still worth doing, but don't expect it to
-  solve the problem alone.
-- Public reports of "black screens" are **not necessarily the same phenomenon**:
-  some accompany full-system freezes, some were screen-batch defects (there is
-  at least one "replaced by support, fixed" report). Compare carefully before
-  blaming anything.
-- The observation window is **18 days** (2026-09-30 → 2026-10-18) - still not a long-term
-  verification; skins differ per device, so **this says nothing about your machine**.
-
-If you want to investigate this yourself: docs/05 gives a **reusable triage
-recipe** (first identify *which layer* flickers → unpack the skin to see whether its
-bottom layer is one full-screen animated layer → freeze only that layer as an A/B
-test → compare against a stock skin → …).
-Tools live in [`freeze-anim/`](freeze-anim/) and
-[`tools/gpk_dump.py`](tools/gpk_dump.py) — standalone, reversible, read-only.
-**This repo does not freeze any skin's animations by default** — whether to do
-so is your call, see docs/05 §4.7.
-
-Full write-up (phenomenon classification, layer-by-layer analysis, the freeze
-A/B test, **mechanism hypotheses (A most likely, the rest deprioritized)**, ruled-out
-causes, sourced case table, triage order) in [`docs/05-闪黑排查.md`](docs/05-闪黑排查.md) (Chinese).
+Animations stay enabled by default. The [case notes in Chinese](docs/05-闪黑排查.md) describe a targeted CSS rule, a local GIF experiment and rollback. The [diagnostic tool](freeze-anim/README.md) pauses CSS animations and transitions across the selected skin. No third-party skin artwork is bundled with this experiment.
 
 ## Keywords
 
@@ -237,7 +189,7 @@ matters. Start here:
 | [`docs/02-使用与调参.md`](docs/02-使用与调参.md) | Install, `tune.json` reference, measuring positions |
 | [`docs/03-持久化.md`](docs/03-持久化.md) | Scheduled-task design: idempotency (PID + injector hash), no window, **self-healing after the page is rebuilt**, performance |
 | [`docs/04-踩坑合集.md`](docs/04-踩坑合集.md) | ★ **32 real pitfalls**, each with symptom → cause → fix |
-| [`docs/05-闪黑排查.md`](docs/05-闪黑排查.md) | **Standalone flicker-triage write-up (trigger layer settled, mechanism suspected)**: classification, layer-by-layer analysis, skin-package unpacking, the bottom-layer-only freeze A/B test, **mechanism hypotheses (A most likely)**, ruled-out causes, sourced cases, triage order |
+| [Flicker case notes](docs/05-闪黑排查.md) | VK03 Museum 1 tests, limits and optional workarounds (Chinese) |
 | [`freeze-anim/`](freeze-anim/) | Flicker diagnostic tool (**independent of the injector**): freeze / undo / status the CSS animations of one skin, for A/B testing whether flicker comes from page animation |
 
 ## Uninstall
