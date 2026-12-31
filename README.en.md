@@ -3,9 +3,9 @@
 > **Don't replace the vendor app — patch its skin at runtime.**
 >
 > Add data fields, restyle widgets and re-layout the built-in skin of Myth.Cool
-> (the official app for Valkyrie PC-case LCDs and AIO coolers) — with **zero file
-> modification**, fully reversible, and with the official app, its skin store and
-> touch input **kept intact**.
+> (the official app for Valkyrie PC-case LCDs and AIO coolers). Vendor files stay intact.
+> The installer creates separate local files and startup tasks.
+> See the rollback instructions below.
 
 [中文](README.md) · English
 
@@ -13,18 +13,14 @@
 
 ## Companion AI skill
 
-Don't want to read the docs and measure coordinates yourself? This repo ships a
-companion AI skill package, [`skill/`](skill/) — install it into your AI agent
-and just say "add a mainboard temperature field" or "show memory in GB".
+For a custom background, follow [Chapter 6](docs/06-自定义皮肤与启动底图.md) (Chinese).
+[Download the ZIP](https://github.com/abc1317679842-ui/mythcool-skin-hack/archive/refs/heads/main.zip), extract it and open skill/preview.html locally.
+Export the clean PNG, mock layout and CSV. Add live widgets manually in Myth.Cool.
+The offline example uses simulated readings and cannot control the first boot frame.
 
-- **WorkBuddy**: copy to `~/.workbuddy/skills/mythcool-injector/`
-- **Claude Code**: copy to `~/.claude/skills/mythcool-injector/`
-
-The skill is not tied to specific hardware: the injection chain targets the
-Myth.Cool app itself, **fully proven on a Valkyrie VK03 case screen (360×960)**;
-other Myth.Cool devices (AIO cooler screens, other case screens) share the same
-mechanism and will most likely work — re-measure the geometry with the bundled
-probe tool. See [`skill/README.md`](skill/README.md).
+For AI assistance, see [installation and updates](skill/README.md) and the [custom layout checklist](skill/custom.md).
+The V22 quick start below applies to built-in skins. It skips the custom page.
+The example targets VK03. Check geometry and sensor availability on other devices.
 
 ---
 

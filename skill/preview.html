@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>山岚 · 副屏布局工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b20;color:#eff4f1;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{margin:auto;max-width:1010px;padding:20px 25px 45px}header,.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:26px;margin:0}h2{font-size:19px;margin:20px 0 6px}p{color:#b8ccce;margin:8px 0 14px}
+small,#status{color:#ffd391}canvas{width:100%;display:block;outline:1px solid #547273;margin:15px 0}
+button,select,.upload{border:1px solid #527078;background:#1b3038;color:inherit;font:inherit;padding:6px 11px;border-radius:6px;cursor:pointer}
+button:hover,.upload:hover{background:#33515b}button.primary{background:#a2e7d4;color:#092923;font-weight:bold}
+fieldset{margin:10px 0;padding:8px 12px;border:1px solid #38535a;border-radius:6px}label{display:inline-flex;align-items:center;gap:6px;margin-right:10px}
+input{accent-color:#84e1c5}#pick{max-width:230px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{text-align:left;border-bottom:1px solid #365159;padding:6px 12px 6px 0}th{color:#a2e7d4}
+code{color:#ffd391}@media(max-width:640px){main{padding:12px}h1{font-size:21px}body{font-size:14px}}
+</style>
+<main>
+<header><h1>山岚 · 副屏布局工作台</h1><small>VK03　960 × 360　/　离线示例</small></header>
+<p>仅在本页模拟仪表和水波。导出的底图没有数字，实屏读数由 Myth.Cool 的组件提供。不会连接设备、上传图片或修改设置。</p>
+<div class="row">
+<div><label>场景<select id="scene"><option>晨曦</option><option selected>白昼</option><option>暮霞</option><option>月夜</option></select></label>
+<label>数据位置<select id="side"><option>偏左</option><option>居中</option><option>偏右</option></select></label></div>
+<div><label><input type="checkbox" id="overlay" checked>模拟读数</label><label><input type="checkbox" id="motion">水波预览</label></div></div>
+<canvas width="960" height="360" id="screen" aria-label="副屏示例，数据为模拟值"></canvas>
+<div class="row"><label>换本机图片<input type="file" id="pick" accept="image/png,image/jpeg,image/webp"></label><button id="reset">恢复山景</button>
+<label>文字区压暗<input type="range" min="0" max="85" value="46" id="shade"></label></div>
+<fieldset><legend>要摆放的组件</legend><div id="items"></div><button id="few">只留上下行和 CPU 温度</button> <button id="all">全选</button></fieldset>
+<div class="row"><button class="primary" id="save">导出纯底图 PNG</button><button id="ref">导出模拟排版图</button><button id="plan">导出位置表 CSV</button></div>
+<p id="status" role="status">先看带数字的排版，再取消「模拟读数」检查底图。自选图片等比居中裁切，场景只影响内置山景。</p>
+<h2>把组件摆到官方页面</h2>
+<p>选择「自定义 → 选择背景图片或视频 → 自定义选择」，导入文件名含 <code>base</code> 的 PNG。在 Widget 里逐个添加。下表按横屏左上角为原点，坐标是建议框的左上角。只能拖动时对照模拟排版图。CSV 用于核对，不能导入官方软件。</p>
+<div class="scroll"><table><thead><tr><th>字段</th><th>示例</th><th>X</th><th>Y</th><th>宽</th><th>高</th><th>字号 px</th><th>选择提示</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>此页不读取传感器。缺少相应选项就取消勾选，重新导出参考图和位置表。刷新页面会重置选择。正式背景请使用自己有权使用的图片。</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), screenCanvas=$('screen'), view=screenCanvas.getContext('2d');
+const layer=()=>Object.assign(document.createElement('canvas'),{width:960,height:360});
+const base=layer(), preview=layer();
+const palettes=[
+ ['#426278','#f2b993','#f9dfb5','#30455a','#ffdf9f'],
+ ['#295569','#97c4bb','#f2dcaf','#143d46','#fff1bb'],
+ ['#422e51','#e38258','#f8b54a','#342335','#fff2ac'],
+ ['#06142c','#224268','#73829c','#07192a','#eff7ff']];
+const cells=[
+ ['上传','↑ 2.65 MB/s',24,'上传速率'],['下载','↓ 128.4 MB/s',24,'下载速率'],
+ ['内存','内存  14 / 32 GB',21,'已用 / 总量，核对单位'],['显存','显存  6 / 16 GB',21,'独显已用 / 总量'],
+ ['CPU 温度','CPU   54°C',33,'CPU 温度'],['GPU 温度','GPU   47°C',33,'独显温度'],
+ ['CPU 负载','CPU   36%',26,'总占用率'],['GPU 负载','GPU   82%',26,'GPU Core Load'],
+ ['CPU 功耗','CPU   65 W',22,'CPU Package Power'],['GPU 功耗','GPU   210 W',22,'确认板卡或核心功耗'],
+ ['CPU 频率','4920 MHz',21,'确认频率传感器'],['GPU 频率','2565 MHz',21,'核心频率'],
+ ['CPU 风扇','1442 RPM',18,'核对主板风扇接口'],['GPU 风扇','1280 RPM',18,'停转时可能为 0']];
+const checks=cells.map(([name])=>{
+ const label=document.createElement('label'),box=document.createElement('input');
+ box.type='checkbox';box.checked=true;label.append(box,name);$('items').append(label);return box;
+});
+let photo=null, serial=0, timer=null, layout=[], lightX=0;
+function landscape(c){
+ const idx=$('scene').selectedIndex,p=palettes[idx],flip=$('side').selectedIndex===2;
+ c.save();if(flip){c.translate(960,0);c.scale(-1,1)}
+ const g=c.createLinearGradient(0,0,0,360);
+ [0,.49,.72,1].forEach((v,i)=>g.addColorStop(v,p[i]));c.fillStyle=g;c.fillRect(0,0,960,360);
+ const x=[667,723,811,717][idx],y=[117,74,124,81][idx];lightX=flip?960-x:x;
+ if(idx===3){for(let i=0;i<87;i++){c.fillStyle='#eefaff99';c.fillRect(i*137%960,(i*i*7+13*i)%131,1.6,1.6)}}
+ c.fillStyle=p[4];c.beginPath();c.arc(x,y,36,0,7);c.fill();
+ let seed=41;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ for(let j=0;j<5;j++){
+  c.fillStyle=p[3];c.globalAlpha=.22+j*.12;c.beginPath();c.moveTo(0,260);
+  let jitter=0;
+  for(let u=0;u<=962;u+=2){
+   jitter=jitter*.9+(rand()-.5)*5;
+   const ridge=Math.abs(Math.sin(.012*u+j*1.1))*45+18*Math.sin(.034*u+j)+jitter;
+   const h=165+19*j-ridge+45*Math.exp(-Math.pow((u-736)/110,2));
+   c.lineTo(u,Math.min(253,h));
+  }
+  c.lineTo(962,256+j*2);c.closePath();c.fill();
+ }
+ c.globalAlpha=1;
+ for(let i=0;i<330;i++){
+  c.fillStyle=i%3?'#ffffff24':'#041c322b';c.fillRect(rand()*960,266+rand()*94,rand()*42+4,1);
+ }
+ for(let i=0;i<40;i++){c.fillStyle=p[4]+'88';c.fillRect(x+rand()*62-35,267+rand()*90,rand()*18,1.4)}
+ c.fillStyle=p[3];c.beginPath();c.moveTo(784,293);c.quadraticCurveTo(826,299,869,291);c.lineTo(854,302);c.lineTo(800,302);c.fill();
+ c.fillRect(818,268,2,26);c.beginPath();c.moveTo(824,258);c.lineTo(846,288);c.lineTo(824,288);c.fill();c.restore();
+}
+function rebuild(redraw=true){
+ const c=base.getContext('2d'),x=[42,252,462][$('side').selectedIndex];
+ if(redraw){ c.fillStyle='#101b20';c.fillRect(0,0,960,360);
+ if(photo){
+  const scale=Math.max(960/photo.width,360/photo.height);
+  c.drawImage(photo,(960-photo.width*scale)/2,(360-photo.height*scale)/2,photo.width*scale,photo.height*scale);
+  lightX=x>350?190:750;
+ }else landscape(c);
+ const g=c.createLinearGradient(x-120,0,x+576,0);
+ [0,.16,.84,1].forEach((t,i)=>g.addColorStop(t,'rgba(5,19,29,'+(i===0||i===3?0:$('shade').value/100)+')'));
+ c.fillStyle=g;c.fillRect(0,0,960,360);
+ }
+ layout=[];$('rows').replaceChildren();
+ const f=preview.getContext('2d');f.drawImage(base,0,0);f.save();f.textBaseline='middle';f.shadowColor='#06141c';f.shadowBlur=5;
+ cells.forEach(([name,val,size,hint],i)=>{
+  if(!checks[i].checked)return;
+  const l=x+(i%2)*236,t=[20,64,111,166,211,252,292][i>>1],w=220,h=i===4||i===5?48:40;
+  f.font='bold '+size+'px Arial,Microsoft YaHei,sans-serif';f.fillStyle=i<2||i===4||i===5?'#ffe4a6':'#f6faf7';f.fillText(val,l,t+h/2,w);
+  const row=[name,val,l,t,w,h,size,hint];layout.push(row);
+  const tr=document.createElement('tr');for(const v of row){const td=document.createElement('td');td.textContent=v;tr.append(td)}$('rows').append(tr)
+ });
+ f.restore();draw();
+}
+function draw(){
+ clearTimeout(timer);timer=null;
+ view.drawImage($('overlay').checked?preview:base,0,0);
+ if(!$('motion').checked||document.hidden)return;
+ const t=performance.now()/1000;view.fillStyle='#ffe5a9b0';
+ for(let j=0;j<23;j++)view.fillRect(lightX+Math.sin(t*1.8+j*13)*39,270+(j*13+t*7)%89,11+8*Math.sin(j+t),1.7);
+ timer=setTimeout(draw,125)
+}
+$('few').onclick=()=>{checks.forEach((box,i)=>box.checked=[0,1,4].includes(i));rebuild(false)};
+$('all').onclick=()=>{checks.forEach(box=>box.checked=true);rebuild(false)};
+function reset(){serial++;photo=null;$('pick').value='';$('scene').disabled=false;rebuild()}
+$('reset').onclick=()=>{reset();$('status').textContent='已恢复内置山景，保留排版选择。'};
+$('pick').onchange=()=>{
+ const file=$('pick').files[0];if(!file)return;
+ const id=++serial;
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)){$('status').textContent='请选择 PNG、JPG 或 WebP。当前底图未改。';return}
+ const url=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{URL.revokeObjectURL(url);if(id!==serial)return;photo=img;$('scene').disabled=true;rebuild();$('status').textContent='已在本地加载。请检查裁切和对比度。'};
+ img.onerror=()=>{URL.revokeObjectURL(url);if(id===serial)$('status').textContent='无法解码图片。当前底图未改。'};img.src=url
+};
+function save(blob,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000);$('status').textContent='已请求下载 '+name+'，请在浏览器中确认保存。'
+}
+$('save').onclick=()=>base.toBlob(b=>save(b,'vk03-base.png'));
+$('ref').onclick=()=>preview.toBlob(b=>save(b,'vk03-demo.png'));
+$('plan').onclick=()=>save(new Blob(['\ufeff字段,模拟值,X,Y,宽,高,字号,提示\r\n'+layout.map(row=>row.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'vk03-layout.csv');
+for(const e of [$('side'),$('scene'),$('shade')])e.oninput=()=>rebuild();
+for(const box of checks)box.oninput=()=>rebuild(false);
+for(const e of [$('motion'),$('overlay')])e.oninput=draw;
+document.addEventListener('visibilitychange',draw);rebuild();
+</script>
+</html>
