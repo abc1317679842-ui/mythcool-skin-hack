@@ -11,6 +11,22 @@
 
 ---
 
+## Copy this prompt to install the skill
+
+Send this to an agent with web access and permission to write local files.
+
+```text
+Install or update the Myth.Cool skill mythcool-injector for me.
+Download the main branch of https://github.com/abc1317679842-ui/mythcool-skin-hack yourself.
+Copy only the contents of skill/ into mythcool-injector/ in your active user-level skills directory.
+Back up any previous version outside the skills directory first. Do not run bundled scripts,
+install the injector or change display settings. Verify that SKILL.md is at the skill root,
+all files are present and the skill is discoverable. Report the path, verification results
+and whether I need to start a new session.
+```
+
+[Manual installation and updates](skill/README.md)
+
 ## Companion AI skill
 
 For a custom background, follow [Chapter 6](docs/06-自定义皮肤与启动底图.md) (Chinese).

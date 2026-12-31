@@ -1,8 +1,23 @@
 # mythcool-injector · Myth.Cool 副屏 AI 技能包
 
-只做底图可以直接双击解压后的 [preview.html](preview.html)，照 [操作卡](custom.md) 配置，不要求安装技能。需要 AI 协助时，再按下方安装。技能本身不会自动给副屏安装程序或切换皮肤。
+## 复制给智能体，自动安装技能
 
-## 下载和安装
+把下面整段发给能联网、能写入本机文件的智能体。它会负责下载、安装和检查。遇到系统授权提示时按需确认。
+
+```text
+请直接帮我安装或更新 Myth.Cool 副屏技能 mythcool-injector。
+请自行下载 https://github.com/abc1317679842-ui/mythcool-skin-hack 的 main 分支，
+只把 skill 目录的完整内容安装到你当前使用的用户级技能目录下，文件夹名为 mythcool-injector。
+已有旧版请先备份到技能目录之外。不要运行包内脚本、安装注入器或改动我的副屏设置。
+完成后核对 SKILL.md 位于技能根目录、文件齐全，并检查你能否识别该技能。
+告诉我安装位置、验证结果和是否需要新开会话。
+```
+
+装好后可以直接说「只预览自定义皮肤，保留上下行和 CPU 温度」或「保留博物馆 1，调整内存显示」。
+
+[检查技能是否生效](#验证-ai-是否用对方法) · [自定义操作卡](custom.md) · [离线排版页](preview.html)
+
+## 手动安装（备用）
 
 [下载完整 ZIP](https://github.com/abc1317679842-ui/mythcool-skin-hack/archive/refs/heads/main.zip) 并解压。复制整个 `skill` 目录，将副本改名为 `mythcool-injector`。按助手实际配置选择一个技能目录。
 
